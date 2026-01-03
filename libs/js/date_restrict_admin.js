@@ -3,7 +3,7 @@
     $( document ).ready( function () { 
         $("body").on("change",".wpforms-field-option-row-date_min select",function(){
             var value = $(this).val();
-            var field = $(this);
+            var field = $(this).closest('.wpforms-field-option-group-inner');
             if(value == ""){
                 $(".wpforms-field-option-row-min_current_date, .wpforms-field-option-row-min_pick",field).addClass("hidden");
             }else if(value == "current_date"){
@@ -15,7 +15,7 @@
             }
         })
         $("body").on("change",".wpforms-field-option-row-date_max select",function(){
-           var field = $(this);
+           var field = $(this).closest('.wpforms-field-option-group-inner');;
             var value = $(this).val();
             if(value == ""){
                 $(".wpforms-field-option-row-max_current_date, .wpforms-field-option-row-max_pick",field).addClass("hidden");

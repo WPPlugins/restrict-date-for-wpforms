@@ -103,6 +103,8 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		);
 		$this->field_option( 'size', $field );
 		$this->field_option( 'css', $field );
+		$this->add_option_readonly($field );
+		$this->field_option( 'placeholder', $field );
 		// Options close markup.
 		$this->field_option(
 			'advanced-options',
@@ -112,8 +114,32 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			]
 		);
 	}
+	function add_option_readonly($field){
+		$value   = isset( $field['readonly'] ) ? esc_attr( $field['readonly'] ) : "";
+
+		$output = $this->field_element(
+			'toggle',
+			$field,
+			[
+				'slug'    => 'readonly',
+				'value'   => $value,
+				'desc'    => esc_html__( 'Readonly', 'restrict-dates-for-wpforms' ),
+			],
+			false
+		);
+
+		$output = $this->field_element(
+			'row',
+			$field,
+			[
+				'slug'    => 'readonly',
+				'content' => $output,
+			],
+			false
+		);
+		echo $output;
+	}
 	function add_options($type,$field){
-		$check_pro = get_option( '_redmuber_item_2646');
 		$output ="";
 		$lbl = $this->field_element(
 			'label',
@@ -184,7 +210,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			array(
 				'slug'  => 'current_date_min_plus',
 				'options' => array("+"=>"+","-"=>"-"),
-				'value' => ! empty( $field['min_plus'] ) ? esc_attr( $field['min_plus'] ) : '-',
+				'value' => ! empty( $field['current_date_min_plus'] ) ? esc_attr( $field['current_date_min_plus'] ) : '-',
 			),
 			false
 		);
@@ -336,164 +362,9 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 				'class'=> $special_class,
 			)
 		);
-		//Link min field
-		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-dates-for-wpforms' ) . '</span></a>';
-		$lbl = $this->field_element(
-			'label',
-			$field,
-			array(
-				'slug'    => 'sync_min',
-				'after_tooltip' => $toggle,
-				'value'   => esc_html__( 'Link min field', 'restrict-dates-for-wpforms' ),
-			),
-			false
-		);
-		$fld = $this->field_element(
-			'text',
-			$field,
-			array(
-				'slug'  => 'sync_min',
-				'value' => ! empty( $field['sync_min'] ) ? esc_attr( $field['sync_min'] ) : '',
-			),
-			false
-		);
-		if($check_pro != "ok"){
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_min',
-					'class'   => 'pro_disable',
-					'content' => $lbl . '<div class="pro_disable_padding pro_text_style">Upgrade to pro version</div>',
-				)
-			);
-		}else{
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_min',
-					'content' => $lbl . $fld,
-				)
-			);
-		}
-		//Link min field
-		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-dates-for-wpforms' ) . '</span></a>';
-		$lbl = $this->field_element(
-			'label',
-			$field,
-			array(
-				'slug'    => 'sync_max',
-				'after_tooltip' => $toggle,
-				'value'   => esc_html__( 'Link max field', 'restrict-dates-for-wpforms' ),
-			),
-			false
-		);
-		$fld = $this->field_element(
-			'text',
-			$field,
-			array(
-				'slug'  => 'sync_max',
-				'value' => ! empty( $field['sync_max'] ) ? esc_attr( $field['sync_max'] ) : '',
-			),
-			false
-		);
-		if($check_pro != "ok"){
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_max',
-					'class'   => 'pro_disable',
-					'content' => $lbl . '<div class="pro_disable_padding pro_text_style">Upgrade to pro version</div>',
-				)
-				);
-		}else{
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_max',
-					'content' => $lbl . $fld,
-				)
-			);
-		}
-		$lbl = $this->field_element(
-			'label',
-			$field,
-			array(
-				'slug'    => 'sync_min_number',
-				'value'   => esc_html__( 'Min number of dependent days', 'restrict-dates-for-wpforms' ),
-			),
-			false
-		);
-		$fld = $this->field_element(
-			'text',
-			$field,
-			array(
-				'slug'  => 'sync_min_number',
-				'value' => ! empty( $field['sync_min_number'] ) ? esc_attr( $field['sync_min_number'] ) : '',
-			),
-			false
-		);
-		if($check_pro != "ok"){
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_min_number',
-					'class'   => 'pro_disable',
-					'content' => $lbl . '<div class="pro_disable_padding pro_text_style">Upgrade to pro version</div>',
-				)
-				);
-		}else{
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_min_number',
-					'content' => $lbl . $fld,
-				)
-			);
-		}
-		$lbl = $this->field_element(
-			'label',
-			$field,
-			array(
-				'slug'    => 'sync_max_number',
-				'value'   => esc_html__( 'Max number of dependent days', 'restrict-dates-for-wpforms' ),
-			),
-			false
-		);
-		$fld = $this->field_element(
-			'text',
-			$field,
-			array(
-				'slug'  => 'sync_max_number',
-				'value' => ! empty( $field['sync_max_number'] ) ? esc_attr( $field['sync_max_number'] ) : '',
-			),
-			false
-		);
-		if($check_pro != "ok"){
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_max_number',
-					'class'   => 'pro_disable',
-					'content' => $lbl . '<div class="pro_disable_padding pro_text_style">Upgrade to pro version</div>',
-				)
-				);
-		}else{
-			$output .= $this->field_element(
-				'row',
-				$field,
-				array(
-					'slug'    => 'sync_max_number',
-					'content' => $lbl . $fld,
-				)
-			);
-		}
+		$sttings_fl= "";
+		$sttings_fl = apply_filters( "yeeaddons_restrict_wp_settings",$sttings_fl,$field );
+		$output .= $sttings_fl;
 		//Weeks
 		$lbl = $this->field_element(
 			'label',
@@ -644,6 +515,10 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		$sync_max = (int) filter_var($sync_max, FILTER_SANITIZE_NUMBER_INT);
 		if($sync_max == 0){
 			$sync_max = "";
+		}
+		$readonly = ! empty( $field['readonly'] ) ? esc_attr( $field['readonly'] ) : '';
+		if($readonly == 1) {
+			$attr["readonly"] = "readonly";
 		}
 		$attr["data-min"] = $min;
 		$attr["data-max_plus_min"] = $current_date_min_plus;

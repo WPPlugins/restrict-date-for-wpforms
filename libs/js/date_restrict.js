@@ -87,6 +87,7 @@
                             case 'y':
                                  if( max_plus == "+" ){
                                     maxDate = new Date(current_date.getFullYear() + parseInt(max_number) , current_date.getMonth(), current_date.getDate());
+                                    console.log(maxDate);
                                 }else{
                                     maxDate = new Date(current_date.getFullYear() - parseInt(max_number), current_date.getMonth(), current_date.getDate());
                                 }
@@ -116,9 +117,14 @@
                 minDate: minDate,
                 maxDate: maxDate,
                 dateFormat: format,
+                yearRange: "-130:+100",
                 changeMonth: true,
                 changeYear: true,
+                onClose: function(dateText, inst) {
+                    $(this).trigger("change");
+                },
                 onSelect: function(dateStr) {
+                    $(this).trigger("change");
                     var data_fm = cover_format(format);
                     dateStr = moment(dateStr, data_fm).format('YYYY-MM-DD'); 
                     var dateStr = new Date(dateStr);

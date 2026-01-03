@@ -1,9 +1,9 @@
-=== Restricts Date for WPForms ===
-Contributors: addonpro,rednumber
+=== Advanced Datepicker - Restricts Date for WPForms ===
+Contributors: addonsorg
 Tags: WPForms, WPForms dates, Restricts, Restrict filed, Restrict WPForms
 Requires at least: 2.0
-Tested up to: 6.6.2
-Stable tag: 1.0.5
+Tested up to: 6.9
+Stable tag: 1.1.4
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,6 +15,8 @@ Restrict Dates is a WPForms add-on that restricts users from selecting specific 
 [youtube https://www.youtube.com/watch?v=fVakOzz4j6E]
 
 **DEMO**: <https://demo.add-ons.org/demo-restrict-date-fields/>
+**Pro version**: <https://add-ons.org/plugin/restrict-date-field-for-wpforms-pro/>
+**Document**: https://add-ons.org/restrict-dates-field/
 
 WPForms – Restrict Dates allows you to set specific date restrictions on date fields within your WPForms. It allows you with various settings to restrict the selected dates easily
 
@@ -49,7 +51,9 @@ By implementing date restrictions in your  WPForms, you enhance the user experie
 == PRO VERSION ==
 * 2 dependent datepickers with min and max date
 
-**Pro version**: <https://add-ons.org/plugin/restrict-date-field-for-wpforms-pro/>
+== WPForms Restrict Date ==
+WPForms Date Restrictions, Restrict Dates WPForms, Date Picker Restrictions, Minimum Date, Maximum Date, Date Range Limitation, Disable Past Dates, Limit Days WPForms, Weekend/Weekday Restrictions, Exception Dates, Form Scheduling, Date/Time Field Customization, WPForms Pro, Conditional Logic Dates, Event Registration Forms, Appointment Scheduling, Booking Availability, Custom Date Picker, Date Dropdown, Dynamic Date Range
+
 
 == Installation ==
 **Normal installation**
@@ -68,6 +72,21 @@ By implementing date restrictions in your  WPForms, you enhance the user experie
 3. Demo
 
 == Changelog ==
+= 1.1.4 =
+- Range Years: -130 to +100 years
+
+= 1.1.3 =
+- Fixed: trigger("change")
+
+= 1.1.0 =
+- Added: Divided into 2 versions: free and pro 
+
+= 1.0.7 =
+- Fixed: Option curent min
+
+= 1.0.6 =
+- Fixed: Hide Settings
+
 = 1.0.5 =
 - Fixed: Pro version
 
