@@ -10,7 +10,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 	 */
 	public function init() {
 		// Define field type information.
-		$this->name  = esc_html__( 'Restrict Date', 'restrict-dates-for-wpforms' );
+		$this->name  = 'Restrict Date';
 		$this->type  = 'restrict_date';
 		$this->icon  = 'fa-calendar-o';
 		$this->order = 130;
@@ -26,6 +26,42 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		add_action( 'wpforms_frontend_js', array( $this, 'frontend_js' ) );
 		add_action( 'wpforms_frontend_css', array( $this, 'frontend_css' ) );
 		add_action( 'wpforms_builder_enqueues', array( $this, 'addmin_js' ) );
+		add_filter( 'wpforms_calculations_helpers_get_fields_calculation_is_possible', array( $this, 'allow_calculation_is_possible' ) );
+		add_filter( 'wpforms_calculations_helpers_get_fields_allowed_in_calculation', array( $this, 'allow_in_calculation' ) );
+		add_action( 'init', array( $this, 'load_translations' ) );
+	}
+	/**
+	 * Load translated field name at the appropriate hook.
+	 *
+	 * @since 1.1.4
+	 */
+	public function load_translations() {
+		$this->name = esc_html__( 'Restrict Date', 'restrict-date-for-wpforms' );
+	}
+	/**
+	 * Allow restrict_date calculations to be enabled.
+	 *
+	 * @param array $fields
+	 * @return array
+	 */
+	public function allow_calculation_is_possible( $fields ) {
+		if ( ! in_array( 'restrict_date', $fields, true ) ) {
+			$fields[] = 'restrict_date';
+		}
+		return $fields;
+	}
+
+	/**
+	 * Allow restrict_date field variables inside calculation formulas.
+	 *
+	 * @param array $fields
+	 * @return array
+	 */
+	public function allow_in_calculation( $fields ) {
+		if ( ! isset( $fields['restrict_date'] ) ) {
+			$fields['restrict_date'] = [];
+		}
+		return $fields;
 	}
 	function addmin_js(){
 		wp_enqueue_script(
@@ -123,7 +159,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			[
 				'slug'    => 'readonly',
 				'value'   => $value,
-				'desc'    => esc_html__( 'Readonly', 'restrict-dates-for-wpforms' ),
+				'desc'    => esc_html__( 'Readonly', 'restrict-date-for-wpforms' ),
 			],
 			false
 		);
@@ -137,7 +173,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			],
 			false
 		);
-		echo $output;
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	function add_options($type,$field){
 		$output ="";
@@ -146,7 +182,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'date_format',
-				'value'   => esc_html__( 'Format', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Format', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -173,7 +209,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'date_min',
-				'value'   => esc_html__( 'Min', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Min', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -249,7 +285,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'min_pick',
-				'value'   => esc_html__( 'Min set date', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Min set date', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -272,7 +308,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'date_max',
-				'value'   => esc_html__( 'Max', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Max', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -347,7 +383,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'max_pick',
-				'value'   => esc_html__( 'Max set date', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Max set date', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -371,7 +407,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'weeks',
-				'value'   => esc_html__( 'Weeks', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Weeks', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -389,8 +425,8 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'exceptions',
-				'value'   => esc_html__( 'Exceptions (yyyy-mm-dd 2024-05-25)', 'restrict-dates-for-wpforms' ),
-				'tooltip' => esc_html__( 'Enter each option in a separate line (format : y-m-d). For example 2024-12-30', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Exceptions (yyyy-mm-dd 2024-05-25)', 'restrict-date-for-wpforms' ),
+				'tooltip' => esc_html__( 'Enter each option in a separate line (format : y-m-d). For example 2024-12-30', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -423,13 +459,13 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 	private function field_options_limit_days( $field ) {
 		$output = '<div class="wpforms-clear"></div>';
 		$week_days = [
-			'sun' => esc_html__( 'Sun', 'restrict-dates-for-wpforms' ),
-			'mon' => esc_html__( 'Mon', 'restrict-dates-for-wpforms' ),
-			'tue' => esc_html__( 'Tue', 'restrict-dates-for-wpforms' ),
-			'wed' => esc_html__( 'Wed', 'restrict-dates-for-wpforms' ),
-			'thu' => esc_html__( 'Thu', 'restrict-dates-for-wpforms' ),
-			'fri' => esc_html__( 'Fri', 'restrict-dates-for-wpforms' ),
-			'sat' => esc_html__( 'Sat', 'restrict-dates-for-wpforms' ),
+			'sun' => esc_html__( 'Sun', 'restrict-date-for-wpforms' ),
+			'mon' => esc_html__( 'Mon', 'restrict-date-for-wpforms' ),
+			'tue' => esc_html__( 'Tue', 'restrict-date-for-wpforms' ),
+			'wed' => esc_html__( 'Wed', 'restrict-date-for-wpforms' ),
+			'thu' => esc_html__( 'Thu', 'restrict-date-for-wpforms' ),
+			'fri' => esc_html__( 'Fri', 'restrict-date-for-wpforms' ),
+			'sat' => esc_html__( 'Sat', 'restrict-date-for-wpforms' ),
 		];
 		// Rearrange days array according to the Start of Week setting.
 		$start_of_week = get_option( 'start_of_week' );
@@ -538,13 +574,13 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		$attr["data-sync_min_number"] = $sync_min_number;
 		$attr["data-sync_max_number"] = $sync_max_number;
 		$week_days = [
-			'sun' => esc_html__( 'Sun', 'restrict-dates-for-wpforms' ),
-			'mon' => esc_html__( 'Mon', 'restrict-dates-for-wpforms' ),
-			'tue' => esc_html__( 'Tue', 'restrict-dates-for-wpforms' ),
-			'wed' => esc_html__( 'Wed', 'restrict-dates-for-wpforms' ),
-			'thu' => esc_html__( 'Thu', 'restrict-dates-for-wpforms' ),
-			'fri' => esc_html__( 'Fri', 'restrict-dates-for-wpforms' ),
-			'sat' => esc_html__( 'Sat', 'restrict-dates-for-wpforms' ),
+			'sun' => esc_html__( 'Sun', 'restrict-date-for-wpforms' ),
+			'mon' => esc_html__( 'Mon', 'restrict-date-for-wpforms' ),
+			'tue' => esc_html__( 'Tue', 'restrict-date-for-wpforms' ),
+			'wed' => esc_html__( 'Wed', 'restrict-date-for-wpforms' ),
+			'thu' => esc_html__( 'Thu', 'restrict-date-for-wpforms' ),
+			'fri' => esc_html__( 'Fri', 'restrict-date-for-wpforms' ),
+			'sat' => esc_html__( 'Sat', 'restrict-date-for-wpforms' ),
 		];
 		$week_days_datas = array();
 		$i=0;
@@ -557,7 +593,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		$attr["data-weekdays"] = implode("|",$week_days_datas);
 		printf(
 			'<input type="text" %s %s>',
-			wpforms_html_attributes( $primary['id'], $class, $primary['data'], $attr ),
+			wpforms_html_attributes( $primary['id'], $class, $primary['data'], $attr ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			$primary['required'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		);
 	}

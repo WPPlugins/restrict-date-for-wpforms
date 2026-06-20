@@ -2,8 +2,8 @@
 Contributors: addonsorg
 Tags: WPForms, WPForms dates, Restricts, Restrict filed, Restrict WPForms
 Requires at least: 2.0
-Tested up to: 6.9
-Stable tag: 1.1.5
+Tested up to: 7.0
+Stable tag: 1.1.6
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -72,11 +72,8 @@ WPForms Date Restrictions, Restrict Dates WPForms, Date Picker Restrictions, Min
 3. Demo
 
 == Changelog ==
-= 1.1.5 =
-- Added: Compatible with WPForms Repeater
-
-= 1.1.4 =
-- Range Years: -130 to +100 years
+= 1.1.6 =
+- Added: Compatiblity with WPForms Calculations
 
 = 1.1.3 =
 - Fixed: trigger("change")

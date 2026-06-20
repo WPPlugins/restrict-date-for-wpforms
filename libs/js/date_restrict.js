@@ -1,23 +1,15 @@
-(function ($) {
+(function($) {
     "use strict";
-    $(document).ready(function () {
-        $(".wpforms-restrict_date-field").each(function (index) {
+    $( document ).ready( function () { 
+        $( ".wpforms-restrict_date-field" ).each(function( index ) {
             wpfoms_field_restrict_date($(this));
         });
-        $(document).on("wpformsRepeaterFieldCloneCreated", function (event, field) {
-            var fields = $(".wpforms-restrict_date-field", field);
-            if (fields.length > 0) {
-                $.each(fields, function (index, value) {
-                    wpfoms_field_restrict_date($(value));
-                });
-            }
-        });
-        function cover_format(date_format = "") {
+         function cover_format(date_format = ""){
             return date_format.replaceAll('y', 'yy').toUpperCase();
-        }
-        function wpfoms_field_restrict_date(field) {
+         }
+        function wpfoms_field_restrict_date(field){
             var form = field.closest("form");
-            var form_id = form.attr("id").match(/\d+/)[0];
+            var form_id = form.attr("id").match(/\d+/)[0]; 
             var min = field.data("min");
             var min_plus = field.data("max_plus_min");
             var min_number = field.data("max_number_min");
@@ -39,154 +31,153 @@
             var minDate = "";
             var maxDate = "";
             var format = "yy-mm-dd";
-            var weekdays = [0, 1, 2, 3, 4, 5, 6];
+            var weekdays =  [0, 1, 2, 3, 4, 5, 6];
             var special = [];
-            if (min !== undefined && min != "") {
-                if (min == "current_date") {
-                    if (min_number > 0) {
-                        switch (min_type) {
+            if( min !== undefined && min != ""){
+                if( min == "current_date" ) {
+                    if( min_number > 0 ){
+                        switch ( min_type ) { 
                             case 'd':
-                                if (min_plus == "+") {
+                                if( min_plus == "+" ){
                                     minDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() + parseInt(min_number));
-                                } else {
+                                }else{
                                     minDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() - parseInt(min_number));
                                 }
                                 break;
                             case 'm':
-                                if (min_plus == "+") {
-                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth() + parseInt(min_number), current_date.getDate());
-                                } else {
-                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth() - parseInt(min_number), current_date.getDate());
+                                if( min_plus == "+" ){
+                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth() + parseInt(min_number), current_date.getDate() );
+                                }else{
+                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth() - parseInt(min_number) , current_date.getDate() );
                                 }
                                 break;
                             case 'y':
-                                if (min_plus == "+") {
-                                    minDate = new Date(current_date.getFullYear() + parseInt(min_number), current_date.getMonth(), current_date.getDate());
-                                } else {
+                                 if( min_plus == "+" ){
+                                    minDate = new Date(current_date.getFullYear() + parseInt(min_number) , current_date.getMonth(), current_date.getDate());
+                                }else{
                                     minDate = new Date(current_date.getFullYear() - parseInt(min_number), current_date.getMonth(), current_date.getDate());
                                 }
                                 break;
                         }
-                    } else {
-                        minDate = 0;
+                    }else{
+                        minDate = 0; 
                     }
-                } else if (min == "special" && min_pick !== undefined && min_pick != "") {
-                    minDate = new Date(min_pick);
+                }else if( min == "special" && min_pick !== undefined && min_pick != ""){
+                     minDate = new Date(min_pick);
                 }
             }
-            if (max !== undefined && max != "") {
-                if (max == "current_date") {
-                    if (max_number > 0) {
-                        switch (max_type) {
+            if( max !== undefined &&  max != ""){
+                if( max == "current_date") {
+                    if( max_number > 0 ){
+                        switch ( max_type ) { 
                             case 'd':
-                                if (max_plus == "+") {
+                                if( max_plus == "+" ){
                                     maxDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() + parseInt(max_number));
-                                } else {
+                                }else{
                                     maxDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() - parseInt(max_number));
                                 }
                                 break;
                             case 'm':
-                                if (max_plus == "+") {
-                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth() + parseInt(max_number), current_date.getDate());
-                                } else {
-                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth() - parseInt(max_number), current_date.getDate());
+                                if( max_plus == "+" ){
+                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth() + parseInt(max_number), current_date.getDate() );
+                                }else{
+                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth() - parseInt(max_number) , current_date.getDate() );
                                 }
                                 break;
                             case 'y':
-                                if (max_plus == "+") {
-                                    maxDate = new Date(current_date.getFullYear() + parseInt(max_number), current_date.getMonth(), current_date.getDate());
-                                    console.log(maxDate);
-                                } else {
+                                 if( max_plus == "+" ){
+                                    maxDate = new Date(current_date.getFullYear() + parseInt(max_number) , current_date.getMonth(), current_date.getDate());
+                                }else{
                                     maxDate = new Date(current_date.getFullYear() - parseInt(max_number), current_date.getMonth(), current_date.getDate());
                                 }
                                 break;
                         }
-                    } else {
-                        maxDate = 0;
+                    }else{
+                          maxDate = 0;
                     }
-                } else if (max == "special" && max_pick !== undefined && max_pick != "") {
-                    maxDate = new Date(max_pick);
+                }else if( max == "special" && max_pick !== undefined && max_pick != ""){
+                     maxDate = new Date(max_pick);
                 }
             }
-            if (weekdays_data !== undefined && weekdays_data != "allday") {
+            if( weekdays_data !== undefined && weekdays_data != "allday" ){
                 weekdays = [];
                 weekdays_data = weekdays_data.toString();
                 weekdays = weekdays_data.split('|');
-                weekdays = weekdays.map(Number);
+                weekdays = weekdays.map( Number );
             }
-            if (special_data !== undefined && special_data != "") {
-                special_data = special_data.toString();
+            if( special_data !== undefined && special_data != "" ){
+                special_data= special_data.toString();
                 special = special_data.split('|');
             }
-            if (format_data !== undefined && format_data != "") {
+            if( format_data !== undefined && format_data != "" ){
                 format = format_data;
             }
-            field.datepicker({
+             field.datepicker({
                 minDate: minDate,
                 maxDate: maxDate,
                 dateFormat: format,
-                yearRange: "-130:+100",
+                yearRange: "-130:+0",
                 changeMonth: true,
                 changeYear: true,
-                onClose: function (dateText, inst) {
+                onClose: function(dateText, inst) {
                     $(this).trigger("change");
                 },
-                onSelect: function (dateStr) {
+                onSelect: function(dateStr) {
                     $(this).trigger("change");
                     var data_fm = cover_format(format);
-                    dateStr = moment(dateStr, data_fm).format('YYYY-MM-DD');
+                    dateStr = moment(dateStr, data_fm).format('YYYY-MM-DD'); 
                     var dateStr = new Date(dateStr);
                     var dateStr1 = new Date(dateStr);
                     var dateStr_max = new Date(dateStr);
                     var dateStr1_max = new Date(dateStr);
-                    if (sync_min !== undefined && sync_min != "" && dateStr !== undefined) {
-                        $("#wpforms-" + form_id + "-field_" + sync_min, form).datepicker('option', 'maxDate', dateStr);
+                    if( sync_min !== undefined && sync_min != "" && dateStr !== undefined ){ 
+                        $("#wpforms-"+form_id+"-field_"+sync_min, form).datepicker('option','maxDate',dateStr);
                     }
                     //done
-                    if (sync_max !== undefined && sync_max != "" && dateStr !== undefined) {
-                        if (sync_min_number != "" && sync_min_number !== undefined) {
+                    if( sync_max !== undefined && sync_max != "" && dateStr !== undefined){ 
+                        if( sync_min_number != "" && sync_min_number !== undefined){
                             dateStr = dateStr.setDate(dateStr.getDate() + parseInt(sync_min_number));
                             dateStr = new Date(dateStr);
                         }
-                        if (sync_max_number != "" && sync_max_number !== undefined) {
+                        if( sync_max_number != "" && sync_max_number !== undefined){
                             dateStr1_max.setDate(dateStr1_max.getDate() + parseInt(sync_max_number));
-                            $("#wpforms-" + form_id + "-field_" + sync_max, form).datepicker('option', 'maxDate', dateStr1_max);
+                           $("#wpforms-"+form_id+"-field_"+sync_max, form).datepicker('option','maxDate',dateStr1_max);
                         }
                         console.log(dateStr);
-                        $("#wpforms-" + form_id + "-field_" + sync_max, form).datepicker('option', 'minDate', dateStr);
+                       $("#wpforms-"+form_id+"-field_"+sync_max, form).datepicker('option','minDate',dateStr);
                     }
-
-
+                   
+                   
                 },
-                beforeShowDay: function (date) {
-                    var day = date.getDay();
-                    if (jQuery.inArray(day, weekdays) > -1) {
+                 beforeShowDay: function(date){
+                     var day = date.getDay();
+                     if( jQuery.inArray( day, weekdays) > -1 ){
                         //check special
-                        if (special.length > 0) {
+                        if( special.length > 0 ){
                             var sdate = moment(date).format('YYYY-MM-DD');
                             if ($.inArray(sdate, special) !== -1) {
                                 return [false];
-                            } else {
+                             }else{
                                 return [true];
-                            }
-                        } else {
+                             }
+                        }else{
                             return [true];
                         }
-                    } else {
-                        //check special
-                        if (special.length > 0) {
+                     }else{ 
+                         //check special
+                        if( special.length > 0 ){
                             var sdate = moment(date).format('YYYY-MM-DD');
                             if ($.inArray(sdate, special) !== -1) {
                                 return [true];
-                            } else {
+                             }else{
                                 return [false];
-                            }
-                        } else {
+                             }
+                        }else{
                             return [false];
                         }
-                    }
+                     }
                 }
             });
-        }
+         }   
     })
 })(jQuery);

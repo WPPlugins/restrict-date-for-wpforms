@@ -9,14 +9,14 @@ class Yeeaddons_WPForms_Restrict_Date_Settings{
     }
     function yeeaddons_restrict_wp_settings($output, $field){
         //Link min field
-		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-dates-for-wpforms' ) . '</span></a>';
+		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-date-for-wpforms' ) . '</span></a>';
 		$lbl = $this->field_element(
 			'label',
 			$field,
 			array(
 				'slug'    => 'sync_min',
 				'after_tooltip' => $toggle,
-				'value'   => esc_html__( 'Link min field', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Link min field', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -30,14 +30,14 @@ class Yeeaddons_WPForms_Restrict_Date_Settings{
 				)
 			);
 		//Link min field
-		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-dates-for-wpforms' ) . '</span></a>';
+		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-date-for-wpforms' ) . '</span></a>';
 		$lbl = $this->field_element(
 			'label',
 			$field,
 			array(
 				'slug'    => 'sync_max',
 				'after_tooltip' => $toggle,
-				'value'   => esc_html__( 'Link max field', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Link max field', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -55,7 +55,7 @@ class Yeeaddons_WPForms_Restrict_Date_Settings{
 			$field,
 			array(
 				'slug'    => 'sync_min_number',
-				'value'   => esc_html__( 'Min number of dependent days', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Min number of dependent days', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -73,7 +73,7 @@ class Yeeaddons_WPForms_Restrict_Date_Settings{
 			$field,
 			array(
 				'slug'    => 'sync_max_number',
-				'value'   => esc_html__( 'Max number of dependent days', 'restrict-dates-for-wpforms' ),
+				'value'   => esc_html__( 'Max number of dependent days', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
