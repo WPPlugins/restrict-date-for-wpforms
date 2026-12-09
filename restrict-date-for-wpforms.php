@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Advanced Datepicker - Restrict Dates for WPForms
  * Description: Restrict Dates is a WPForms add-on that restricts users from selecting specific dates in your WPForms date picker field.
- * Version: 1.1.7
+ * Version: 2.0.0
  * Author: add-ons.org
  * Author URI: https://add-ons.org/
  * Author: add-ons.org

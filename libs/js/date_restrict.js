@@ -7,6 +7,30 @@
         function cover_format(date_format = "") {
             return date_format.replaceAll('y', 'yy').toUpperCase();
         }
+        function addOffsetDays(startDate, count, step, weekdays, special) {
+            if (count === 0) {
+                return new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            }
+            var result = new Date(startDate);
+            var added = 0;
+            while (added < count) {
+                result.setDate(result.getDate() + step);
+                var day = result.getDay();
+                // Skip if day is not in allowed weekdays
+                if (jQuery.inArray(day, weekdays) === -1) {
+                    continue;
+                }
+                // Skip if date is in exceptions list
+                if (special.length > 0) {
+                    var sdate = moment(result).format('YYYY-MM-DD');
+                    if (jQuery.inArray(sdate, special) !== -1) {
+                        continue;
+                    }
+                }
+                added++;
+            }
+            return result;
+        }
         function wpfoms_field_restrict_date(field) {
             var form = field.closest("form");
             var form_id = form.attr("id").match(/\d+/)[0];
@@ -33,12 +57,28 @@
             var format = "yy-mm-dd";
             var weekdays = [0, 1, 2, 3, 4, 5, 6];
             var special = [];
+            var exclude_offset = field.data("exclude_offset");
+            if (weekdays_data !== undefined && weekdays_data != "allday") {
+                weekdays = [];
+                weekdays_data = weekdays_data.toString();
+                weekdays = weekdays_data.split('|');
+                weekdays = weekdays.map(Number);
+            }
+            if (special_data !== undefined && special_data != "") {
+                special_data = special_data.toString();
+                special = special_data.split('|');
+            }
+            if (format_data !== undefined && format_data != "") {
+                format = format_data;
+            }
             if (min !== undefined && min != "") {
                 if (min == "current_date") {
                     if (min_number > 0) {
                         switch (min_type) {
                             case 'd':
-                                if (min_plus == "+") {
+                                if (exclude_offset == "1") {
+                                    minDate = addOffsetDays(current_date, parseInt(min_number), min_plus == "+" ? 1 : -1, weekdays, special);
+                                } else if (min_plus == "+") {
                                     minDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() + parseInt(min_number));
                                 } else {
                                     minDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() - parseInt(min_number));
@@ -71,7 +111,9 @@
                     if (max_number > 0) {
                         switch (max_type) {
                             case 'd':
-                                if (max_plus == "+") {
+                                if (exclude_offset == "1") {
+                                    maxDate = addOffsetDays(current_date, parseInt(max_number), max_plus == "+" ? 1 : -1, weekdays, special);
+                                } else if (max_plus == "+") {
                                     maxDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() + parseInt(max_number));
                                 } else {
                                     maxDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() - parseInt(max_number));
@@ -98,19 +140,6 @@
                 } else if (max == "special" && max_pick !== undefined && max_pick != "") {
                     maxDate = new Date(max_pick);
                 }
-            }
-            if (weekdays_data !== undefined && weekdays_data != "allday") {
-                weekdays = [];
-                weekdays_data = weekdays_data.toString();
-                weekdays = weekdays_data.split('|');
-                weekdays = weekdays.map(Number);
-            }
-            if (special_data !== undefined && special_data != "") {
-                special_data = special_data.toString();
-                special = special_data.split('|');
-            }
-            if (format_data !== undefined && format_data != "") {
-                format = format_data;
             }
             field.datepicker({
                 minDate: minDate,

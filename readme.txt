@@ -2,8 +2,8 @@
 Contributors: addonsorg
 Tags: WPForms, WPForms dates, Restricts, Restrict filed, Restrict WPForms
 Requires at least: 2.0
-Tested up to: 7.1
-Stable tag: 1.1.7
+Tested up to: 7.2
+Stable tag: 2.0.0
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +16,7 @@ Restrict Dates is a WPForms add-on that restricts users from selecting specific 
 
 **DEMO**: <https://demo.add-ons.org/demo-restrict-date-fields/>
 **Pro version**: <https://add-ons.org/plugin/restrict-date-field-for-wpforms-pro/>
-**Document**: https://add-ons.org/restrict-dates-field/
+**Documentation**: <https://add-ons.org/document-wpform-restrict-dates-fields/>
 
 WPForms – Restrict Dates allows you to set specific date restrictions on date fields within your WPForms. It allows you with various settings to restrict the selected dates easily
 
@@ -50,6 +50,7 @@ By implementing date restrictions in your  WPForms, you enhance the user experie
 
 == PRO VERSION ==
 * 2 dependent datepickers with min and max date
+* Exclude disabled days & exceptions from offset calculation
 
 == WPForms Restrict Date ==
 WPForms Date Restrictions, Restrict Dates WPForms, Date Picker Restrictions, Minimum Date, Maximum Date, Date Range Limitation, Disable Past Dates, Limit Days WPForms, Weekend/Weekday Restrictions, Exception Dates, Form Scheduling, Date/Time Field Customization, WPForms Pro, Conditional Logic Dates, Event Registration Forms, Appointment Scheduling, Booking Availability, Custom Date Picker, Date Dropdown, Dynamic Date Range
@@ -72,6 +73,9 @@ WPForms Date Restrictions, Restrict Dates WPForms, Date Picker Restrictions, Min
 3. Demo
 
 == Changelog ==
+= 2.0.0 =
+- Added: Offset calculation skipping disabled days & exceptions
+
 = 1.1.7 =
 - Fixed: Max year
 

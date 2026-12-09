@@ -8,6 +8,26 @@ class Yeeaddons_WPForms_Restrict_Date_Settings{
         add_filter( 'yeeaddons_restrict_wp_settings', array($this,'yeeaddons_restrict_wp_settings'),10,2 );
     }
     function yeeaddons_restrict_wp_settings($output, $field){
+        // Exclude disabled days & exceptions from offset calculation (Pro notice for Free)
+		$lbl = $this->field_element(
+			'label',
+			$field,
+			array(
+				'slug'    => 'exclude_offset',
+				'value'   => esc_html__( 'Exclude disabled days & exceptions from offset calculation', 'restrict-date-for-wpforms' ),
+				'tooltip' => esc_html__( 'When enabled, the Min/Max "Current date +/- N Day(s)" offset will skip days disabled in Weeks and dates listed in Exceptions.', 'restrict-date-for-wpforms' ),
+			),
+			false
+		);
+		$output .= $this->field_element(
+			'row',
+			$field,
+			array(
+				'slug'    => 'exclude_offset',
+				'class'   => 'pro_disable',
+				'content' => $lbl . '<div class="pro_disable_padding pro_text_style">' . esc_html__( 'Upgrade to pro version', 'restrict-date-for-wpforms' ) . '</div>',
+			)
+		);
         //Link min field
 		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'restrict-date-for-wpforms' ) . '</span></a>';
 		$lbl = $this->field_element(

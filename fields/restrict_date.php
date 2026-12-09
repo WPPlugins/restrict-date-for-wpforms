@@ -591,6 +591,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$i++;
 		}
 		$attr["data-weekdays"] = implode("|",$week_days_datas);
+		$attr["data-exclude_offset"] = ! empty( $field['exclude_offset'] ) ? '1' : '0';
 		printf(
 			'<input type="text" %s %s>',
 			wpforms_html_attributes( $primary['id'], $class, $primary['data'], $attr ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
