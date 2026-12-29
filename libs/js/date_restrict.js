@@ -1,212 +1,178 @@
 (function ($) {
     "use strict";
-    $(document).ready(function () {
-        $(".wpforms-restrict_date-field").each(function (index) {
-            wpfoms_field_restrict_date($(this));
+    var FIELD = "input.wpforms-restrict_date-field";
+    var messages = (window.wpforms_restrict_date || {}).messages || {};
+    var option = function (el, name) { return String(el.attr("data-" + name) || ""); };
+    /** "2027-01-31" as a day of the visitor. new Date("2027-01-31") is the day before in America. */
+    function day(text) {
+        var p = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text || "");
+        return p ? new Date(+p[1], p[2] - 1, +p[3]) : null;
+    }
+    function move(date, days) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+    }
+    function ymd(date) {
+        return $.datepicker.formatDate("yy-mm-dd", date);
+    }
+    /** "current_date|+|2|d" or "2027-01-31" */
+    function bound(el, side) {
+        var text = option(el, side);
+        if (text.indexOf("current_date") !== 0) {
+            return day(text);
+        }
+        var p = text.split("|"), now = new Date(), count = parseInt(p[2], 10) || 0, n = count * (p[1] === "-" ? -1 : 1);
+        if (count && p[3] === "d" && option(el, "exclude_offset") === "1") {
+            // Only open days are counted.
+            var date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            for (var i = 0; count > 0 && i < 3660; i++) {
+                date = move(date, n > 0 ? 1 : -1);
+                count -= isOpen(el, date) ? 1 : 0;
+            }
+            return date;
+        }
+        return new Date(now.getFullYear() + (p[3] === "y" ? n : 0), now.getMonth() + (p[3] === "m" ? n : 0), now.getDate() + (p[3] === "y" || p[3] === "m" ? 0 : n));
+    }
+    /** "2026-12-31|2027-01-18to2027-01-22" as a set of days */
+    function specialDays(text) {
+        var days = {};
+        text.split("|").forEach(function (item) {
+            var p = item.split("to"), from = day(p[0]), to = day(p[p.length - 1]);
+            for (var i = 0; from && to && from <= to && i < 3660; i++) {
+                days[ymd(from)] = true;
+                from = move(from, 1);
+            }
         });
-        function cover_format(date_format = "") {
-            return date_format.replaceAll('y', 'yy').toUpperCase();
+        return days;
+    }
+    function value(el) {
+        try {
+            return $.datepicker.parseDate(option(el, "format") || "yy-mm-dd", $.trim(el.val()), $.datepicker._defaults) || null;
+        } catch (e) {
+            return null;
         }
-        function addOffsetDays(startDate, count, step, weekdays, special) {
-            if (count === 0) {
-                return new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    }
+    /** The field with this name in the same row of a repeater, or in the same form. */
+    function find(el, test) {
+        var form = el.closest("form"), row = el.closest(".repeater-field-item, .wpforms-field-layout-row, .wpforms-field-repeater-display-rows, .wpforms-field-repeater-clone-wrap");
+        var match = function (scope) { return scope.find(FIELD).not(el).filter(function () { return test($(this)); }).first(); };
+        var found = row.length ? match(row) : $();
+        return found.length ? found : match(form);
+    }
+    var startOf = function (el) {
+        return find(el, function (o) { return option(o, "restrict_id") === option(el, "sync_min") || option(o, "sync_max") === option(el, "restrict_id"); });
+    };
+    var endOf = function (el) {
+        return find(el, function (o) { return option(o, "restrict_id") === option(el, "sync_max") || option(o, "sync_min") === option(el, "restrict_id"); });
+    };
+    function between(a, b, name) {
+        return Math.max(parseInt(option(a, name), 10) || 0, parseInt(option(b, name), 10) || 0);
+    }
+    /** The first and the last day at this moment, with the linked field. */
+    function limits(el) {
+        var min = bound(el, "min"), max = bound(el, "max"), other = startOf(el), date;
+        if (other.length && (date = value(other))) {
+            var from = move(date, between(other, el, "sync_min_number")), most = between(other, el, "sync_max_number");
+            min = !min || from > min ? from : min;
+            if (most) {
+                var to = move(date, most);
+                max = !max || to < max ? to : max;
             }
-            var result = new Date(startDate);
-            var added = 0;
-            while (added < count) {
-                result.setDate(result.getDate() + step);
-                var day = result.getDay();
-                // Skip if day is not in allowed weekdays
-                if (jQuery.inArray(day, weekdays) === -1) {
-                    continue;
-                }
-                // Skip if date is in exceptions list
-                if (special.length > 0) {
-                    var sdate = moment(result).format('YYYY-MM-DD');
-                    if (jQuery.inArray(sdate, special) !== -1) {
-                        continue;
-                    }
-                }
-                added++;
-            }
-            return result;
+        } else if (!value(el) && (other = endOf(el)).length && (date = value(other))) {
+            var last = move(date, -between(other, el, "sync_min_number"));
+            max = !max || last < max ? last : max;
         }
-        function wpfoms_field_restrict_date(field) {
-            var form = field.closest("form");
-            var form_id = form.attr("id").match(/\d+/)[0];
-            var min = field.data("min");
-            var min_plus = field.data("max_plus_min");
-            var min_number = field.data("max_number_min");
-            var min_type = field.data("max_type_min");
-            var min_pick = field.data("min_pick");
-            var max = field.data("max");
-            var max_plus = field.data("max_plus");
-            var max_number = field.data("max_number");
-            var max_type = field.data("max_type");
-            var max_pick = field.data("max_pick");
-            var weekdays_data = field.data("weekdays");
-            var special_data = field.data("special");
-            var format_data = field.data("format");
-            var sync_min = field.data("sync_min");
-            var sync_max = field.data("sync_max");
-            var sync_min_number = field.data("sync_min_number");
-            var sync_max_number = field.data("sync_max_number");
-            var current_date = new Date();
-            var minDate = "";
-            var maxDate = "";
-            var format = "yy-mm-dd";
-            var weekdays = [0, 1, 2, 3, 4, 5, 6];
-            var special = [];
-            var exclude_offset = field.data("exclude_offset");
-            if (weekdays_data !== undefined && weekdays_data != "allday") {
-                weekdays = [];
-                weekdays_data = weekdays_data.toString();
-                weekdays = weekdays_data.split('|');
-                weekdays = weekdays.map(Number);
-            }
-            if (special_data !== undefined && special_data != "") {
-                special_data = special_data.toString();
-                special = special_data.split('|');
-            }
-            if (format_data !== undefined && format_data != "") {
-                format = format_data;
-            }
-            if (min !== undefined && min != "") {
-                if (min == "current_date") {
-                    if (min_number > 0) {
-                        switch (min_type) {
-                            case 'd':
-                                if (exclude_offset == "1") {
-                                    minDate = addOffsetDays(current_date, parseInt(min_number), min_plus == "+" ? 1 : -1, weekdays, special);
-                                } else if (min_plus == "+") {
-                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() + parseInt(min_number));
-                                } else {
-                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() - parseInt(min_number));
-                                }
-                                break;
-                            case 'm':
-                                if (min_plus == "+") {
-                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth() + parseInt(min_number), current_date.getDate());
-                                } else {
-                                    minDate = new Date(current_date.getFullYear(), current_date.getMonth() - parseInt(min_number), current_date.getDate());
-                                }
-                                break;
-                            case 'y':
-                                if (min_plus == "+") {
-                                    minDate = new Date(current_date.getFullYear() + parseInt(min_number), current_date.getMonth(), current_date.getDate());
-                                } else {
-                                    minDate = new Date(current_date.getFullYear() - parseInt(min_number), current_date.getMonth(), current_date.getDate());
-                                }
-                                break;
-                        }
-                    } else {
-                        minDate = 0;
-                    }
-                } else if (min == "special" && min_pick !== undefined && min_pick != "") {
-                    minDate = new Date(min_pick);
-                }
-            }
-            if (max !== undefined && max != "") {
-                if (max == "current_date") {
-                    if (max_number > 0) {
-                        switch (max_type) {
-                            case 'd':
-                                if (exclude_offset == "1") {
-                                    maxDate = addOffsetDays(current_date, parseInt(max_number), max_plus == "+" ? 1 : -1, weekdays, special);
-                                } else if (max_plus == "+") {
-                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() + parseInt(max_number));
-                                } else {
-                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth(), current_date.getDate() - parseInt(max_number));
-                                }
-                                break;
-                            case 'm':
-                                if (max_plus == "+") {
-                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth() + parseInt(max_number), current_date.getDate());
-                                } else {
-                                    maxDate = new Date(current_date.getFullYear(), current_date.getMonth() - parseInt(max_number), current_date.getDate());
-                                }
-                                break;
-                            case 'y':
-                                if (max_plus == "+") {
-                                    maxDate = new Date(current_date.getFullYear() + parseInt(max_number), current_date.getMonth(), current_date.getDate());
-                                } else {
-                                    maxDate = new Date(current_date.getFullYear() - parseInt(max_number), current_date.getMonth(), current_date.getDate());
-                                }
-                                break;
-                        }
-                    } else {
-                        maxDate = 0;
-                    }
-                } else if (max == "special" && max_pick !== undefined && max_pick != "") {
-                    maxDate = new Date(max_pick);
-                }
-            }
-            field.datepicker({
-                minDate: minDate,
-                maxDate: maxDate,
-                dateFormat: format,
-                yearRange: "-130:+100",
-                changeMonth: true,
-                changeYear: true,
-                onClose: function (dateText, inst) {
-                    $(this).trigger("change");
-                },
-                onSelect: function (dateStr) {
-                    $(this).trigger("change");
-                    var data_fm = cover_format(format);
-                    dateStr = moment(dateStr, data_fm).format('YYYY-MM-DD');
-                    var dateStr = new Date(dateStr);
-                    var dateStr1 = new Date(dateStr);
-                    var dateStr_max = new Date(dateStr);
-                    var dateStr1_max = new Date(dateStr);
-                    if (sync_min !== undefined && sync_min != "" && dateStr !== undefined) {
-                        $("#wpforms-" + form_id + "-field_" + sync_min, form).datepicker('option', 'maxDate', dateStr);
-                    }
-                    //done
-                    if (sync_max !== undefined && sync_max != "" && dateStr !== undefined) {
-                        if (sync_min_number != "" && sync_min_number !== undefined) {
-                            dateStr = dateStr.setDate(dateStr.getDate() + parseInt(sync_min_number));
-                            dateStr = new Date(dateStr);
-                        }
-                        if (sync_max_number != "" && sync_max_number !== undefined) {
-                            dateStr1_max.setDate(dateStr1_max.getDate() + parseInt(sync_max_number));
-                            $("#wpforms-" + form_id + "-field_" + sync_max, form).datepicker('option', 'maxDate', dateStr1_max);
-                        }
-                        console.log(dateStr);
-                        $("#wpforms-" + form_id + "-field_" + sync_max, form).datepicker('option', 'minDate', dateStr);
-                    }
-
-
-                },
-                beforeShowDay: function (date) {
-                    var day = date.getDay();
-                    if (jQuery.inArray(day, weekdays) > -1) {
-                        //check special
-                        if (special.length > 0) {
-                            var sdate = moment(date).format('YYYY-MM-DD');
-                            if ($.inArray(sdate, special) !== -1) {
-                                return [false];
-                            } else {
-                                return [true];
-                            }
-                        } else {
-                            return [true];
-                        }
-                    } else {
-                        //check special
-                        if (special.length > 0) {
-                            var sdate = moment(date).format('YYYY-MM-DD');
-                            if ($.inArray(sdate, special) !== -1) {
-                                return [true];
-                            } else {
-                                return [false];
-                            }
-                        } else {
-                            return [false];
-                        }
-                    }
-                }
-            });
+        return { minDate: min, maxDate: max };
+    }
+    function isOpen(el, date) {
+        var week = option(el, "weekdays"), open = !week || week === "allday" || week.split("|").indexOf(String(date.getDay())) > -1;
+        return el.data("restrictSpecial")[ymd(date)] ? !open : open;
+    }
+    function isAllowed(el, date) {
+        var l = limits(el);
+        return !(l.minDate && date < l.minDate) && !(l.maxDate && date > l.maxDate) && isOpen(el, date);
+    }
+    function tell(el) {
+        el.trigger("change");
+        // Some plugins listen without jQuery.
+        el[0].dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    /** After a change: a linked date that is no longer possible goes away. */
+    function follow(el) {
+        var end = endOf(el), date;
+        if (end.length && (date = value(end)) && !isAllowed(end, date)) {
+            end.val("");
+            tell(end);
         }
-    })
+    }
+    function setup(el) {
+        if (el.data("restrictReady")) {
+            return;
+        }
+        // A new row of a repeater is a copy with the class and the id of the old calendar.
+        el.removeClass("hasDatepicker");
+        if (/^dp\d+$/.test(el.attr("id") || "")) {
+            el.removeAttr("id");
+        }
+        el.data({ restrictReady: true, restrictSpecial: specialDays(option(el, "special")) });
+        var settings = {
+            dateFormat: option(el, "format") || "yy-mm-dd",
+            changeMonth: true,
+            changeYear: true,
+            yearRange: "c-100:c+100",
+            beforeShowDay: function (date) { return [isOpen(el, date), ""]; }
+        };
+        el.on("change.restrict", function () { follow(el); });
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+            el.attr("inputmode", "none"); // The keyboard of a phone would cover the calendar.
+        }
+        el.datepicker($.extend(settings, {
+            beforeShow: function () { return limits(el); },
+            onSelect: function () { tell(el); }
+        }));
+    }
+    function setupAll() {
+        $(FIELD).each(function () { setup($(this)); });
+    }
+    /** Elementor closes a popup after a click outside, and the calendar stands outside. So the popup does not hear these clicks. */
+    window.addEventListener("click", function (e) {
+        var calendar = e.target.closest && e.target.closest("#ui-datepicker-div");
+        if (!calendar || !document.querySelector(".elementor-popup-modal")) {
+            return;
+        }
+        e.stopImmediatePropagation();
+        var button = e.target.closest("[data-handler][data-event='click']");
+        if (button) {
+            e.preventDefault();
+            $(button).triggerHandler("click");
+        }
+    }, true);
+    /** The same check while typing, and before the next page of the form opens. */
+    function addRule() {
+        if (!$.validator) {
+            return;
+        }
+        var problem = function (el) {
+            if (!$.trim(el.val())) {
+                return "";
+            }
+            var date = value(el);
+            if (!date) {
+                return "format";
+            }
+            var l = limits(el);
+            return l.minDate && date < l.minDate ? "min" : l.maxDate && date > l.maxDate ? "max" : isOpen(el, date) ? "" : "closed";
+        };
+        $.validator.addMethod("restrict-date", function (text, el) {
+            return !$(el).data("restrictReady") || !problem($(el));
+        }, function (unused, el) {
+            return messages[problem($(el))] || messages.format || "";
+        });
+        $.validator.addClassRules("wpforms-restrict_date-field", { "restrict-date": true });
+    }
+    $(function () {
+        addRule();
+        setupAll();
+        $(document).on("elementor/popup/show wpformsReady wpformsRepeaterFieldCloneCreated", function () { setTimeout(setupAll, 50); });
+        $(document).on("done_load_repeater", function () { setTimeout(setupAll, 0); });
+    });
 })(jQuery);

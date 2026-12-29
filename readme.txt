@@ -1,78 +1,98 @@
-=== Advanced Datepicker - Restricts Date for WPForms ===
+=== Advanced Datepicker - Restrict Dates for WPForms ===
 Contributors: addonsorg
-Tags: WPForms, WPForms dates, Restricts, Restrict filed, Restrict WPForms
-Requires at least: 2.0
+Tags: wpforms, date picker, restrict dates, booking form, calendar
+Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 2.0.0
-Requires PHP: 5.2
+Requires PHP: 7.4
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Restrict Dates is a WPForms add-on that restricts users from selecting specific dates in your WPForms date picker field.
+A date field for WPForms that only accepts the days you allow: first and last day, closed weekdays, holidays and linked dates.
 
 == Description ==
 
-[youtube https://www.youtube.com/watch?v=fVakOzz4j6E]
+**Restrict Dates for WPForms** adds a date field with a calendar that only offers the days when you are open. Your visitors cannot choose a wrong day, and nobody has to write "Sorry, we are closed on Sunday" any more.
 
-**DEMO**: <https://demo.add-ons.org/demo-restrict-date-fields/>
-**Pro version**: <https://add-ons.org/plugin/restrict-date-field-for-wpforms-pro/>
-**Documentation**: <https://add-ons.org/document-wpform-restrict-dates-fields/>
+[youtube https://www.youtube.com/watch?v=wc2zqatW3mM]
 
-WPForms – Restrict Dates allows you to set specific date restrictions on date fields within your WPForms. It allows you with various settings to restrict the selected dates easily
+**Demo:** <https://demo.add-ons.org/demo-restrict-date-fields/>  
+**Documentation:** <https://add-ons.org/document-wpform-restrict-dates-fields/>  
+**Pro Version:** <https://add-ons.org/plugin/restrict-date-field-for-wpforms-pro/>  
 
-You can set minimum and maximum dates, specify date ranges, and customize additional options to control the available choices for users.
+= Perfect for =
 
-== Features ==
-- **Min days**: Allow admin to set minimum restrict date range
-- **Max days**: Allow admin to set maximum restrict date range
-- **Weeks**: Allow admin to set weekend/weekdays for the selected date range
-- **Exceptions**: Allow admin to add exception dates for the selected date range
-- **2 dependent dates**: With min and max date
+* Appointments, only on working days
+* Bookings, from tomorrow until three months from now
+* Arrival and departure
+* Delivery days, with some days for the work
+* A date of birth, with a minimum age
+* School holidays and closed weeks
 
-== Flexibility in Date Restrictions ==
-Provides flexibility in defining date restrictions. You can set both the minimum and maximum dates, allowing you to create a specific range of selectable dates. This is beneficial for scenarios where you want to limit the date options based on specific requirements, such as event start and end dates or booking availability.
+= Features =
 
-== Minimum Date ==
-Set the earliest date that users can select. For example, you can restrict the selection to dates starting from today or today +1 days or any specific date.
+* **Min and Max**: the first and the last day, as a fixed date or counted from today, for example "current date + 2 weeks".
+* **Weeks**: switch off the weekdays when you are closed.
+* **Exceptions**: close single days and complete periods, or open a day that is usually closed.
+* **Two linked dates**: the second date starts after the first one (Pro).
+* **Count only open days**: for example five working days from now (Pro).
+* **14 date formats**, also with the name of the month.
+* The date is checked again on your server.
+* Works in forms with many pages, in popups, and in the rows of our plugin Repeater.
+* Months and days in the language of your website.
+* Files are only loaded on pages with this field.
 
-== Maximum Date ==
-Set the earliest date that users can select. For example, you can restrict the selection to dates starting from today or today +1 days or any specific date.
+= How to use it =
 
-== Exclusion Days ==
-You can exclude specific days of the week from being selectable. For example, if your business is closed on Sundays, you can exclude that day from the available choices.
-
-== Relative Dates ==
-You can utilize relative dates to set dynamic restrictions. For instance, you can specify a minimum date as “+2 weeks” from the current date, ensuring that users can only select dates at least two weeks in the future.
-
-== Improved User Experience ==
-By implementing date restrictions in your  WPForms, you enhance the user experience. Users will only see and be able to select valid and relevant dates, reducing confusion and potential errors.
-
-
-== PRO VERSION ==
-* 2 dependent datepickers with min and max date
-* Exclude disabled days & exceptions from offset calculation
-
-== WPForms Restrict Date ==
-WPForms Date Restrictions, Restrict Dates WPForms, Date Picker Restrictions, Minimum Date, Maximum Date, Date Range Limitation, Disable Past Dates, Limit Days WPForms, Weekend/Weekday Restrictions, Exception Dates, Form Scheduling, Date/Time Field Customization, WPForms Pro, Conditional Logic Dates, Event Registration Forms, Appointment Scheduling, Booking Availability, Custom Date Picker, Date Dropdown, Dynamic Date Range
-
+1. Open your form in **WPForms**, and add the field **Restrict Date**.
+2. Choose the first day in **Min**, and the last day in **Max**.
+3. Switch off the days when you are closed under **Weeks**.
+4. Write holidays into **Exceptions**.
+5. Save the form, and test it once.
 
 == Installation ==
-**Normal installation**
 
-1. Download the restrict-field-for-wpforms.zip file to your computer.
-2. Unzip the file.
-3. Upload the `restrict-field-for-wpforms` directory to your `/wp-content/plugins/` directory.
-4. Activate the plugin through the 'Plugins' menu in WordPress.
-5. Document: https://add-ons.org/restrict-dates-field/
-
+1. In WordPress, go to **Plugins > Add Plugin**, and search for "Restrict Dates for WPForms".
+2. Click on **Install Now**, and then on **Activate**. WPForms or WPForms Lite must be active too.
+3. Open a form in **WPForms**.
 
 == Screenshots ==
 
-1. Backend settings
-2. Frontend view
+1. The settings in the form builder
+2. The calendar on your website
 3. Demo
 
+== Frequently Asked Questions ==
+
+= Does it work with WPForms Lite? =
+
+Yes, with WPForms Lite and WPForms Pro.
+
+= Can a visitor type a wrong date? =
+
+No. The date is checked in the browser and again on your server.
+
+= Can I set a minimum age? =
+
+Yes. Choose "current date" in Max, then minus, 18, and years.
+
+= Does it count the bookings of a day? =
+
+No. Two people can choose the same day.
+
 == Changelog ==
+
+= 2.0.1 =
+* Security: The date was only checked in the browser. Now the server checks it as well: first and last day, weekdays, exceptions and linked dates.
+* Fixed: In some time zones, for example in America, a day was moved by one.
+* Fixed: 31 February was accepted, and fixed dates did not work with every date format.
+* Fixed: A linked date that is no longer possible is now removed.
+* Fixed: The years in the calendar for a date of birth.
+* Fixed: The calendar in popups and in new rows of a repeater.
+* Fixed: The next page of a form does not open any more when the date is wrong.
+* Improved: On a phone, the keyboard does not cover the calendar.
+* Improved: The files are only loaded on pages with this field.
+
 = 2.0.0 =
 - Added: Offset calculation skipping disabled days & exceptions
 
@@ -86,7 +106,7 @@ WPForms Date Restrictions, Restrict Dates WPForms, Date Picker Restrictions, Min
 - Fixed: trigger("change")
 
 = 1.1.0 =
-- Added: Divided into 2 versions: free and pro 
+- Added: Divided into 2 versions: free and pro
 
 = 1.0.7 =
 - Fixed: Option curent min

@@ -63,35 +63,62 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		}
 		return $fields;
 	}
-	function addmin_js(){
-		wp_enqueue_script(
-				'wpforms-date-restrict',
-				SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/js/date_restrict_admin.js',
-				array("jquery")
-			);
-		wp_enqueue_style(
-				'wpforms-date-restrict',
-				SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/css/admin.css',
-			);
+	function addmin_js() {
+		wp_enqueue_script( 'wpforms-date-restrict', SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/js/date_restrict_admin.js', array( 'jquery' ), SUPERADDONS_WPFORMS_RESTRICT_DATE_VERSION, true );
+		wp_enqueue_style( 'wpforms-date-restrict', SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/css/admin.css', array(), SUPERADDONS_WPFORMS_RESTRICT_DATE_VERSION );
 	}
-	function frontend_js(){
-		wp_enqueue_script( 'jquery-ui-datepicker' ); 
+	/** The files are only needed on pages with this field. */
+	private function is_needed( $forms ) {
+		return wpforms()->obj( 'frontend' )->assets_global() || true === wpforms_has_field_type( $this->type, $forms, true );
+	}
+	function frontend_js( $forms ) {
+		if ( ! $this->is_needed( $forms ) ) {
+			return;
+		}
+		wp_enqueue_script( 'jquery-ui-datepicker' );
 		wp_localize_jquery_ui_datepicker();
-		wp_enqueue_script(
-			'wpforms-restrict-date',
-			SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/js/date_restrict.js',
-			array("jquery","moment"),
-			time(),
-			true
-		);
+		wp_enqueue_script( 'wpforms-restrict-date', SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/js/date_restrict.js', array( 'jquery', 'jquery-ui-datepicker' ), SUPERADDONS_WPFORMS_RESTRICT_DATE_VERSION, true );
+		wp_localize_script( 'wpforms-restrict-date', 'wpforms_restrict_date', array( 'messages' => Superaddons_WPForms_Restrict_Date_Rules::messages() ) );
 	}
-	function frontend_css(){
-		wp_enqueue_style(
-			'jquery-ui',
-			SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/css/jquery-ui.css',
-			array(),
-			'1.9.0'
-		);
+	function frontend_css( $forms ) {
+		if ( $this->is_needed( $forms ) ) {
+			wp_enqueue_style( 'jquery-ui', SUPERADDONS_WPFORMS_RESTRICT_DATE_PLUGIN_URL . 'libs/css/jquery-ui.css', array(), SUPERADDONS_WPFORMS_RESTRICT_DATE_VERSION );
+		}
+	}
+	/** The date is checked again on the server: a visitor can type any day, or send the form without the calendar. */
+	public function validate( $field_id, $field_submit, $form_data ) {
+		parent::validate( $field_id, $field_submit, $form_data );
+		$form_id = $form_data['id'];
+		$process = wpforms()->obj( 'process' );
+		if ( ! empty( $process->errors[ $form_id ][ $field_id ] ) || ! isset( $form_data['fields'][ $field_id ] ) ) {
+			return;
+		}
+		if ( ! is_scalar( $field_submit ) ) {
+			$field_submit = '-';
+		}
+		$value = trim( (string) $field_submit );
+		if ( '' === $value ) {
+			return;
+		}
+		$field       = $form_data['fields'][ $field_id ];
+		$start       = Superaddons_WPForms_Restrict_Date_Rules::start_of( $field, $form_data['fields'] );
+		$start_value = $start ? $this->submitted( $start['id'], $field_id ) : '';
+		$error       = Superaddons_WPForms_Restrict_Date_Rules::check( $field, $value, $form_data['fields'], $start_value );
+		if ( '' !== $error ) {
+			$messages = Superaddons_WPForms_Restrict_Date_Rules::messages();
+			$process->errors[ $form_id ][ $field_id ] = $messages[ $error ];
+		}
+	}
+	/** What was sent for another field. In a row of a repeater ("3_1234") the field of the same row comes first. */
+	private function submitted( $id, $asked_by ) {
+		$sent = isset( $_POST['wpforms']['fields'] ) ? (array) wp_unslash( $_POST['wpforms']['fields'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$row  = strstr( (string) $asked_by, '_' );
+		foreach ( $row ? array( $id . $row, $id ) : array( $id ) as $key ) {
+			if ( isset( $sent[ $key ] ) && is_scalar( $sent[ $key ] ) ) {
+				return sanitize_text_field( $sent[ $key ] );
+			}
+		}
+		return '';
 	}
 	/**
 	 * Field options panel inside the builder.
@@ -160,6 +187,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 				'slug'    => 'readonly',
 				'value'   => $value,
 				'desc'    => esc_html__( 'Readonly', 'restrict-date-for-wpforms' ),
+				'tooltip' => esc_html__( 'Visitors choose a day in the calendar, and cannot type.', 'restrict-date-for-wpforms' ),
 			],
 			false
 		);
@@ -183,6 +211,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			array(
 				'slug'    => 'date_format',
 				'value'   => esc_html__( 'Format', 'restrict-date-for-wpforms' ),
+				'tooltip' => esc_html__( 'dd = day, mm = month, yy = year with four digits, D or DD = name of the day, M or MM = name of the month. For example dd/mm/yy or D, d M yy.', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -398,9 +427,8 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 				'class'=> $special_class,
 			)
 		);
-		$sttings_fl= "";
-		$sttings_fl = apply_filters( "yeeaddons_restrict_wp_settings",$sttings_fl,$field );
-		$output .= $sttings_fl;
+		// The rows of these settings are printed at once, and the rest is returned.
+		echo apply_filters( 'yeeaddons_restrict_wp_settings', '', $field ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		//Weeks
 		$lbl = $this->field_element(
 			'label',
@@ -425,8 +453,8 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'    => 'exceptions',
-				'value'   => esc_html__( 'Exceptions (yyyy-mm-dd 2024-05-25)', 'restrict-date-for-wpforms' ),
-				'tooltip' => esc_html__( 'Enter each option in a separate line (format : y-m-d). For example 2024-12-30', 'restrict-date-for-wpforms' ),
+				'value'   => esc_html__( 'Exceptions', 'restrict-date-for-wpforms' ),
+				'tooltip' => esc_html__( 'One day in every line, for example 2027-12-24. For a period write 2027-12-24 to 2028-01-02. An exception closes an open weekday, and opens a closed one.', 'restrict-date-for-wpforms' ),
 			),
 			false
 		);
@@ -435,6 +463,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 			$field,
 			array(
 				'slug'  => 'exceptions',
+				'attrs' => array( 'placeholder' => '2027-12-24' ),
 				'value' => ! empty( $field['exceptions'] ) ? esc_textarea( $field['exceptions'] ) : '',
 			),
 			false
@@ -514,7 +543,7 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 	}
 	public function field_preview( $field ) {
 		// Define data.
-		$placeholder = ! empty( $field['input_lable'] ) ? $field['input_lable'] : '';
+		$placeholder = ! empty( $field['placeholder'] ) ? $field['placeholder'] : '';
 		// Label.
 		$this->field_preview_option( 'label', $field );
 		// Primary input.
@@ -527,71 +556,30 @@ class Superaddons_WPForms_Restrict_Date_Field extends WPForms_Field {
 		$class = $primary['class'];
 		$class[] = "wpforms-restrict_date-field";
 		$attr = $primary['attr'];
-		$date_format = ! empty( $field['date_format'] ) ? esc_attr( $field['date_format'] ) : '';
-		$min = ! empty( $field['date_min'] ) ? esc_attr( $field['date_min'] ) : '';
-		$current_date_min_plus = ! empty( $field['current_date_min_plus'] ) ? esc_attr( $field['current_date_min_plus'] ) : '';
-		$current_date_min_number = ! empty( $field['current_date_min_number'] ) ? esc_attr( $field['current_date_min_number'] ) : '';
-		$current_date_min_type = ! empty( $field['current_date_min_type'] ) ? esc_attr( $field['current_date_min_type'] ) : '';
-		$min_pick = ! empty( $field['min_pick'] ) ? esc_attr( $field['min_pick'] ) : '';
-		$date_max = ! empty( $field['date_max'] ) ? esc_attr( $field['date_max'] ) : '';
-		$current_date_max_plus = ! empty( $field['current_date_max_plus'] ) ? esc_attr( $field['current_date_max_plus'] ) : '';
-		$current_date_max_number = ! empty( $field['current_date_max_number'] ) ? esc_attr( $field['current_date_max_number'] ) : '';
-		$current_date_max_type = ! empty( $field['current_date_max_type'] ) ? esc_attr( $field['current_date_max_type'] ) : '';
-		$max_pick = ! empty( $field['max_pick'] ) ? esc_attr( $field['max_pick'] ) : '';
-		$date_limit_days_wed = ! empty( $field['date_limit_days_wed'] ) ? esc_attr( $field['date_limit_days_wed'] ) : '';
-		$exceptions = ! empty( $field['exceptions'] ) ? esc_attr( $field['exceptions'] ) : '';
-		$sync_min_number = ! empty( $field['sync_min_number'] ) ? esc_attr( $field['sync_min_number'] ) : '';
-		$sync_min = ! empty( $field['sync_min'] ) ? esc_attr( $field['sync_min'] ) : '';
-		$sync_min = (int) filter_var($sync_min, FILTER_SANITIZE_NUMBER_INT);
-		if($sync_min == 0){
-			$sync_min = "";
+		$rules = 'Superaddons_WPForms_Restrict_Date_Rules';
+		if ( ! empty( $field['readonly'] ) ) {
+			$attr['readonly'] = 'readonly';
 		}
-		$sync_max_number = ! empty( $field['sync_max_number'] ) ? esc_attr( $field['sync_max_number'] ) : '';
-		$sync_max = ! empty( $field['sync_max'] ) ? esc_attr( $field['sync_max'] ) : '';
-		$sync_max = (int) filter_var($sync_max, FILTER_SANITIZE_NUMBER_INT);
-		if($sync_max == 0){
-			$sync_max = "";
-		}
-		$readonly = ! empty( $field['readonly'] ) ? esc_attr( $field['readonly'] ) : '';
-		if($readonly == 1) {
-			$attr["readonly"] = "readonly";
-		}
-		$attr["data-min"] = $min;
-		$attr["data-max_plus_min"] = $current_date_min_plus;
-		$attr["data-max_number_min"] = $current_date_min_number;
-		$attr["data-max_type_min"] = $current_date_min_type;
-		$attr["data-min_pick"] = $min_pick;
-		$attr["data-max"] = $date_max;
-		$attr["data-max_plus"] = $current_date_max_plus;
-		$attr["data-max_number"] = $current_date_max_number;
-		$attr["data-max_type"] = $current_date_max_type;
-		$attr["data-max_pick"] = $max_pick;
-		$exceptions = array_map('trim', explode(PHP_EOL, $exceptions)); 
-		$attr["data-special"] = implode("|",$exceptions);
-		$attr["data-format"] = $date_format;
-		$attr["data-sync_min"] = $sync_min;
-		$attr["data-sync_max"] = $sync_max;
-		$attr["data-sync_min_number"] = $sync_min_number;
-		$attr["data-sync_max_number"] = $sync_max_number;
-		$week_days = [
-			'sun' => esc_html__( 'Sun', 'restrict-date-for-wpforms' ),
-			'mon' => esc_html__( 'Mon', 'restrict-date-for-wpforms' ),
-			'tue' => esc_html__( 'Tue', 'restrict-date-for-wpforms' ),
-			'wed' => esc_html__( 'Wed', 'restrict-date-for-wpforms' ),
-			'thu' => esc_html__( 'Thu', 'restrict-date-for-wpforms' ),
-			'fri' => esc_html__( 'Fri', 'restrict-date-for-wpforms' ),
-			'sat' => esc_html__( 'Sat', 'restrict-date-for-wpforms' ),
-		];
-		$week_days_datas = array();
-		$i=0;
-		foreach( $week_days as $key => $vl ){
-			if(!empty( $field['date_limit_days_'.$key] )){
-				$week_days_datas[] =  $i;
+		$attr['autocomplete'] = 'off';
+		$attr['data-restrict_id'] = absint( $field['id'] );
+		foreach ( array( 'min' => '-', 'max' => '+' ) as $side => $sign ) {
+			$type = $rules::get( $field, 'date_' . $side );
+			if ( 'current_date' === $type ) {
+				$type .= '|' . $rules::get( $field, 'current_date_' . $side . '_plus', $sign ) . '|' . absint( $rules::get( $field, 'current_date_' . $side . '_number' ) ) . '|' . $rules::get( $field, 'current_date_' . $side . '_type', 'd' );
+			} elseif ( 'special' === $type ) {
+				$type = $rules::bound( $field, $side );
 			}
-			$i++;
+			$attr[ 'data-' . $side ] = $type;
 		}
-		$attr["data-weekdays"] = implode("|",$week_days_datas);
-		$attr["data-exclude_offset"] = ! empty( $field['exclude_offset'] ) ? '1' : '0';
+		$attr['data-special'] = implode( '|', array_keys( $rules::exceptions( $field ) ) );
+		$attr['data-format'] = $rules::format( $field );
+		foreach ( array( 'sync_min', 'sync_max' ) as $name ) {
+			$linked = $rules::linked( $field, $name );
+			$attr[ 'data-' . $name ] = $linked ? $linked : '';
+			$attr[ 'data-' . $name . '_number' ] = absint( $rules::get( $field, $name . '_number' ) );
+		}
+		$attr['data-weekdays'] = implode( '|', $rules::weekdays( $field ) );
+		$attr['data-exclude_offset'] = ! empty( $field['exclude_offset'] ) ? '1' : '0';
 		printf(
 			'<input type="text" %s %s>',
 			wpforms_html_attributes( $primary['id'], $class, $primary['data'], $attr ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
